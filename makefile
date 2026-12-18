@@ -6,7 +6,7 @@ ARFLAGS = rcs
 
 # Optimering og sektioner (samme spare-flags som resten af stakken)
 #
-# -Wno-unused-parameter: com-interface.c og sapi.c implementerer COM-
+# -Wno-unused-parameter: bl.a. sapi.c implementerer COM-
 # vtabeller, hvor signaturen er dikteret af graensefladen (this, riid,
 # lcid ...). Ubrugte parametre er en foelge af det, ikke en fejl, og de
 # kan ikke fjernes. Slaaet fra her i forkens egen makefile, saa upstream-
@@ -34,8 +34,12 @@ OBJDIR   = obj$(SUFFIX)
 #  - src/java/      (JNI-binding, ubrugt i statisk C-brug)
 #  - screenReaderAPICompat.c (dll-eksportfacade for gamle ScreenReaderAPI.dll,
 #    intet internt kalder den, og den hardcoder __declspec(dllexport))
+#  - com-interface.c (COM-server, kraever en dll registreret med regsvr32.
+#    Dens DllMain kolliderede desuden med brugerens egen, fordi sapi.o trak
+#    filen ind for at faa IID_IUnknown; den kommer nu fra -luuid)
 SRCS_CORE = $(wildcard src/*.c)
-SRCS_WIN  = $(filter-out src/windows/screenReaderAPICompat.c,$(wildcard src/windows/*.c))
+SRCS_WIN  = $(filter-out src/windows/screenReaderAPICompat.c \
+	src/windows/com-interface.c,$(wildcard src/windows/*.c))
 
 SRCS = $(SRCS_CORE) $(SRCS_WIN)
 OBJS = $(patsubst src/%.c,$(OBJDIR)/%.o,$(SRCS))
